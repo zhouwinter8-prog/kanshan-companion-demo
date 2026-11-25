@@ -1,0 +1,24 @@
+{
+  "name": "kanshan-companion",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --use-env-proxy --env-file-if-exists=.env server.mjs",
+    "test": "node --test supplied-avatar.test.mjs avatar.test.mjs unified-chat.test.mjs zhihu-platform.test.mjs zhihu-http.test.mjs model-config.test.mjs zhihu-knowledge.test.mjs kanshan.test.mjs memory-agent.test.mjs memory-enrichment.test.mjs relationship-memory.test.mjs event-memory.test.mjs",
+    "demo": "node demo-server.mjs",
+    "model:check": "node --use-env-proxy --env-file-if-exists=.env check-model.mjs",
+    "avatar:build": "node scripts/build-character.mjs && node scripts/build-avatar.mjs",
+    "avatar:rig": "python scripts/rig-supplied-character.py && node scripts/build-avatar.mjs"
+  },
+  "dependencies": {
+    "@manycore/aholo-sdk-asset": "^1.4.0",
+    "@manycore/aholo-sdk-lux3d": "^1.10.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
