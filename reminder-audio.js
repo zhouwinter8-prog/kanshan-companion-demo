@@ -8,6 +8,7 @@
  audio.addEventListener('error',()=>finish(false));
  window.kanshanWaterAudio={
   play(){
+   window.kanshanSpeech?.stop();
    audio.pause();finish(false);audio.currentTime=0;
    return new Promise(resolve=>{
     settle=resolve;

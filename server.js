@@ -1,3 +1,4 @@
+import {createLocalVoice} from './local-voice.mjs';
 import {createOpinionService} from './opinion-dialogue.mjs';
 import {createConversationEngine} from './conversation-emotion.mjs';
 import { createServer } from 'node:http';
@@ -18,6 +19,10 @@ if (existsSync(resolve(root, '.env'))) {
     if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
   }
 }
+const localVoice=createLocalVoice();
+localVoice.start();
+process.once('exit',()=>localVoice.close());
+process.once('SIGINT',()=>{localVoice.close();process.exit(0)});
 const cliPath = process.env.ONLINE_SEARCH_CLI_PATH || process.env.ZHIHU_CLI_PATH || '';
 const providers = (process.env.SEARCH_PROVIDERS || 'zhihu_cli,rss').split(',').map(x => x.trim()).filter(Boolean);
 const port = Number(process.env.PORT || 3000);
@@ -296,6 +301,11 @@ const server = createServer(async (req, res) => {
       return json(res, 200, await search(q, count));
     }
     if (req.method === 'GET' && u.pathname === '/api/hot') return json(res, 200, await hot(Math.min(30, Math.max(1, Number(u.searchParams.get('limit') || 20)))));
+    if (req.method === 'GET' && u.pathname === '/api/voice/status') return json(res,200,localVoice.status());
+    if (req.method === 'POST' && u.pathname === '/api/voice/synthesize') {
+      const audio=await localVoice.synthesize((await readBody(req)).text);
+      res.writeHead(200,{'Content-Type':'audio/wav','Content-Length':audio.length,'Cache-Control':'no-store'});return res.end(audio);
+    }
     if (req.method === 'POST' && u.pathname === '/api/opinion-role') {const body=await readBody(req);return json(res, 200, conversationEngine.inspect(body)||await prepareOpinion(body.context||{}));}
     if (req.method === 'POST' && u.pathname === '/api/ask') return json(res, 200, await askDeepSeek(await readBody(req)));
     if (req.method === 'GET') {
