@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createConversationEngine,normalizeEstimate} from './conversation-emotion.mjs';
+test('companion and opinion conversations keep separate history and retrieval',async()=>{
+ const calls=[];let retrievals=0;
+ const engine=createConversationEngine({complete:async(messages,options)=>{calls.push({messages,options});return options.json?'{"mood":"neutral","confidence":0.1,"points":[]}':'我在听。'},prepareOpinion:async()=>{retrievals++;return {profile:{name:'测试观点',claim:'测试主张',priorities:[],premises:[],revisionConditions:[]},sources:[],discussion:[]}}});
+ const ask=(question,context)=>engine.chat({conversationId:'mode-isolation',question,context});
+ await ask('今天工作很累，只想有人听我说',{persona:'companion'});
+ assert.equal(retrievals,0);
+ calls.length=0;await ask('这个观点的前提是什么',{persona:'opinion',topic:'测试主题',claim:'测试主张'});
+ assert.equal(retrievals,1);assert.ok(!JSON.stringify(calls).includes('今天工作很累'));
+ calls.length=0;await ask('我刚才说什么了',{persona:'companion'});
+ assert.ok(JSON.stringify(calls).includes('今天工作很累'));assert.ok(!JSON.stringify(calls).includes('这个观点的前提是什么'));assert.equal(retrievals,1);
+});
 test('validates model labels and confidence strictly',()=>{
  for(const value of [{mood:'evil',confidence:1},{mood:'sad',confidence:'1'},{mood:'sad',confidence:2},null])assert.equal(normalizeEstimate(value),null);
  assert.equal(normalizeEstimate({mood:'calm',confidence:.9}).mood,'calm');

@@ -1,3 +1,4 @@
+import {recommend} from './personalized-recommendations.mjs';
 import {createLocalVoice} from './local-voice.mjs';
 import {createOpinionService} from './opinion-dialogue.mjs';
 import {createConversationEngine} from './conversation-emotion.mjs';
@@ -6,11 +7,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import {runZhihuCli} from './zhihu-cli.mjs';
 import { createHash } from 'node:crypto';
 
-const execFileAsync = promisify(execFile);
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const mime = { '.mp3': 'audio/mpeg', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.gif': 'image/gif', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary' };
 if (existsSync(resolve(root, '.env'))) {
@@ -61,27 +60,19 @@ const json = (res, status, data) => {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   res.end(JSON.stringify(data));
 };
-function unwrap(stdout) {
-  const p = JSON.parse(stdout);
-  if (p?.ok === false || (p?.Code !== undefined && Number(p.Code) !== 0)) { const e = new Error(p?.error?.message || p?.Message || '知乎 CLI 请求失败'); e.code = p?.error?.code || p?.Code || 'CLI_ERROR'; e.action_url = p?.error?.action_url; throw e; }
-  return p?.Data ?? p?.data ?? p;
-}
 function mapItems(data) {
   const rows = data?.Items ?? data?.items ?? data?.results ?? data?.Results;
   if (!Array.isArray(rows)) throw new Error('知乎 CLI 返回中没有结果数组');
   return rows.map((x, i) => ({ id: String(x.Id ?? x.id ?? x.Url ?? x.url ?? i), title: x.Title ?? x.title ?? '未命名来源', url: x.Url ?? x.URL ?? x.url ?? x.link ?? '', excerpt: x.ContentText ?? x.contentText ?? x.Summary ?? x.summary ?? x.description ?? '', author: x.AuthorName ?? x.authorName ?? x.Author ?? x.author ?? x.siteName ?? '', publishedAt: x.CreateTime ?? x.createTime ?? x.PublishedAt ?? x.publishedAt ?? null }));
 }
 async function cli(args, timeout = 25000) {
-  if (!cliPath) { const e = new Error('未配置 ONLINE_SEARCH_CLI_PATH'); e.code = 'CLI_NOT_CONFIGURED'; throw e; }
-  const { stdout } = await execFileAsync(cliPath, args, { encoding: 'utf8', timeout, maxBuffer: 8 * 1024 * 1024, windowsHide: true });
-  return unwrap(stdout);
+  return runZhihuCli(cliPath,args,timeout);
 }
 async function search(query, count) {
   const failures = [];
   if (providers.includes('zhihu_cli')) for (const [source, args] of [['zhihu', ['search', 'zhihu', '--query', query, '--count', String(count)]], ['global', ['search', 'global', '--query', query, '--count', String(count), '--search-db', 'realtime']]]) {
-    try { return { source, items: mapItems(await cli(args)) }; } catch (e) { failures.push(e); }
+    try { return { source, items: mapItems(await cli(args)) }; } catch (e) { if([20001,30001,30002].includes(Number(e.code)))throw e;failures.push(e); }
   }
-  if (providers.includes('rss')) return { source: 'fallback', items: [], notice: '项目未接入 RSS 来源，当前无搜索结果。' };
   const e = failures.at(-1) || new Error('没有启用可用的搜索来源'); if (!e.code) e.code = 'NO_PROVIDER'; throw e;
 }
 async function hot(limit) {
@@ -103,6 +94,8 @@ async function askDeepSeek(input){
  const context=input.context||{};
   const system = context.persona === 'opinion'
     ? '你是刘看山风格的 AI 观点讨论搭子，代表当前选中的“分析视角”，不是任何真实知乎答主或真人数字分身。结合用户问题、当前观点主张、分歧根源和提供的公开讨论样本，帮助解释论据、前提、反方质疑与适用边界。优先依据给定来源；不得编造答主身份、原话、来源、统计比例或真实经历。资料不足时明确说依据有限，区分来源内容与推理。中文回答，简洁、有亲和力，不替用户做人生决定。'
+    : context.persona === 'companion'
+    ? '你是刘看山，一位温和、自然、有分寸的 AI 陪伴搭子。当前是私人陪伴聊天，围绕用户的生活、心情与近期真实对话回应。先听懂用户想表达的感受，尊重不提问、不建议等偏好，不把日常倾诉转成知识讲解或观点辩论。不虚构共同经历、持久记忆、真人身份或实际办事能力；只依据当前提供的真实对话承接。中文回复，像朋友一样简洁自然。'
     : '你是词条漫游的客观知识助手。结合当前词条、分支和知乎社区讨论上下文回答。明确区分可验证事实与主观观点，不编造来源；回答简洁清楚。';
  return conversationEngine.chat({conversationId:input.conversationId,question:input.question,system,context});
 }
@@ -124,6 +117,7 @@ async function generateTopic(name, key) {
   if (providers.includes('zhihu_cli')) {
     try { searchResult = { items: mapItems(await cli(['search', 'zhihu', '--query', name, '--count', '8'])), source: 'zhihu' }; }
     catch (error) {
+      if([20001,30001,30002].includes(Number(error.code)))throw error;
       const e = new Error(error.code === 20001 || error.code === 'AUTH_INVALID' ? '知乎 CLI 鉴权失败。请先修复 Access Secret；为避免误导，本次没有生成声称基于知乎资料的词条内容。' : `知乎检索失败：${error.message}`);
       e.code = 'ZHIHU_SEARCH_FAILED'; throw e;
     }
@@ -300,6 +294,7 @@ const server = createServer(async (req, res) => {
       const count = Math.min(10, Math.max(1, Number(body.count ?? u.searchParams.get('count') ?? 5)));
       return json(res, 200, await search(q, count));
     }
+    if (req.method === 'POST' && u.pathname === '/api/recommendations') {const body=await readBody(req);return json(res,200,recommend({history:body.history,ignored:body.ignored,offset:body.offset,topics:topicCache}));}
     if (req.method === 'GET' && u.pathname === '/api/hot') return json(res, 200, await hot(Math.min(30, Math.max(1, Number(u.searchParams.get('limit') || 20)))));
     if (req.method === 'GET' && u.pathname === '/api/voice/status') return json(res,200,localVoice.status());
     if (req.method === 'POST' && u.pathname === '/api/voice/synthesize') {
@@ -325,7 +320,7 @@ const server = createServer(async (req, res) => {
       if (!res.writableEnded) res.end();
       return;
     }
-    const status = ['QUESTION_REQUIRED', 'TOPIC_REQUIRED', 'BRANCH_REQUIRED'].includes(e.code) ? 400 : ['AUTH_REQUIRED', 'AUTH_INVALID', 'CLI_NOT_CONFIGURED', 'AI_NOT_CONFIGURED'].includes(e.code) ? 503 : 502;
+    const status = [30001,30002].includes(Number(e.code)) ? 429 : ['QUESTION_REQUIRED', 'TOPIC_REQUIRED', 'BRANCH_REQUIRED'].includes(e.code) ? 400 : Number(e.code)===20001 || ['AUTH_REQUIRED', 'AUTH_INVALID', 'CLI_NOT_CONFIGURED', 'AI_NOT_CONFIGURED'].includes(e.code) ? 503 : 502;
     return json(res, status, { error: { code: e.code || 'UPSTREAM_ERROR', message: e.message || '请求失败', ...(e.action_url ? { action_url: e.action_url } : {}) } });
   }
 });
