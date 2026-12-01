@@ -1,3 +1,5 @@
+import {createOpinionService} from './opinion-dialogue.mjs';
+import {createConversationEngine} from './conversation-emotion.mjs';
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -9,7 +11,7 @@ import { createHash } from 'node:crypto';
 
 const execFileAsync = promisify(execFile);
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)));
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.gif': 'image/gif', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary' };
+const mime = { '.mp3': 'audio/mpeg', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.gif': 'image/gif', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary' };
 if (existsSync(resolve(root, '.env'))) {
   for (const line of (await readFile(resolve(root, '.env'), 'utf8')).split(/\r?\n/)) {
     const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
@@ -83,28 +85,23 @@ async function hot(limit) {
   catch (e) { if (hotCache.data) return { ...hotCache.data, cached: true, stale: true, fetchedAt: new Date(hotCache.at).toISOString() }; throw e; }
 }
 async function readBody(req) { let s = ''; for await (const c of req) { s += c; if (s.length > 16384) throw new Error('请求体过大'); } return s ? JSON.parse(s) : {}; }
-async function askDeepSeek(input) {
-  const apiKey = process.env.DEEPSEEK_API_KEY || '';
-  if (!apiKey) { const e = new Error('未配置 DeepSeek API Key'); e.code = 'AI_NOT_CONFIGURED'; throw e; }
-  const context = input.context || {};
-  const question = String(input.question || '').trim();
-  if (!question) { const e = new Error('请输入问题'); e.code = 'QUESTION_REQUIRED'; throw e; }
+const completeConversation=async(messages,options={})=>{
+ const key=process.env.DEEPSEEK_API_KEY;
+ if(!key)throw new Error('未配置 DeepSeek API Key');
+ const response=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',signal:AbortSignal.timeout(options.timeout||45000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model:'deepseek-chat',messages,temperature:.2,max_tokens:options.maxTokens||700,...(options.json?{response_format:{type:'json_object'}}:{})})});
+ const data=await response.json();if(!response.ok)throw new Error('DeepSeek 请求失败（'+response.status+'）');
+ const text=data?.choices?.[0]?.message?.content?.trim();if(!text)throw new Error('DeepSeek 返回为空');return text;
+};
+const prepareOpinion=createOpinionService({complete:completeConversation,search:async(query)=>{try{return {items:mapItems(await cli(['search','zhihu','--query',query,'--count','5'],12000))};}catch{const key=Object.keys(topicCache).find(k=>query.startsWith(k+' '));return {items:topicCache[key]?.sources||[],cached:true};}}});
+const conversationEngine=createConversationEngine({complete:completeConversation,prepareOpinion});
+async function askDeepSeek(input){
+ const context=input.context||{};
   const system = context.persona === 'opinion'
     ? '你是刘看山风格的 AI 观点讨论搭子，代表当前选中的“分析视角”，不是任何真实知乎答主或真人数字分身。结合用户问题、当前观点主张、分歧根源和提供的公开讨论样本，帮助解释论据、前提、反方质疑与适用边界。优先依据给定来源；不得编造答主身份、原话、来源、统计比例或真实经历。资料不足时明确说依据有限，区分来源内容与推理。中文回答，简洁、有亲和力，不替用户做人生决定。'
-    : '你是词条漫游的客观知识助手。结合当前词条、分支和知乎社区讨论上下文回答。明确区分可验证事实与主观观点，不编造来源；回答简洁清楚，末尾给出3条可继续追问的问题。';
-  const messages = [{ role: 'system', content: system }, { role: 'user', content: `当前上下文：${JSON.stringify(context)}\n用户问题：${question}` }];
-  const cacheKey = createHash('sha256').update(JSON.stringify({ model: 'deepseek-chat', messages })).digest('hex');
-  if (aiCache[cacheKey]) return { answer: aiCache[cacheKey].answer, cached: true, cacheKey };
-  const response = await fetch('https://api.deepseek.com/chat/completions', { method: 'POST', headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'deepseek-chat', messages, temperature: 0.3, max_tokens: 700 }) });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) { const e = new Error(data?.error?.message || `DeepSeek 请求失败（${response.status}）`); e.code = data?.error?.type || 'DEEPSEEK_ERROR'; throw e; }
-  const answer = data?.choices?.[0]?.message?.content?.trim();
-  if (!answer) { const e = new Error('DeepSeek 返回为空'); e.code = 'AI_EMPTY'; throw e; }
-  aiCache[cacheKey] = { answer, createdAt: new Date().toISOString(), context, question };
-  const keys = Object.keys(aiCache); if (keys.length > 200) delete aiCache[keys[0]];
-  const { writeFile } = await import('node:fs/promises'); await writeFile(aiCacheFile, JSON.stringify(aiCache, null, 2), 'utf8');
-  return { answer, cached: false, cacheKey };
+    : '你是词条漫游的客观知识助手。结合当前词条、分支和知乎社区讨论上下文回答。明确区分可验证事实与主观观点，不编造来源；回答简洁清楚。';
+ return conversationEngine.chat({conversationId:input.conversationId,question:input.question,system,context});
 }
+
 function topicKey(name) { return String(name || '').trim().toLocaleLowerCase(); }
 async function getTopic(name) {
   const key = topicKey(name);
@@ -299,6 +296,7 @@ const server = createServer(async (req, res) => {
       return json(res, 200, await search(q, count));
     }
     if (req.method === 'GET' && u.pathname === '/api/hot') return json(res, 200, await hot(Math.min(30, Math.max(1, Number(u.searchParams.get('limit') || 20)))));
+    if (req.method === 'POST' && u.pathname === '/api/opinion-role') {const body=await readBody(req);return json(res, 200, conversationEngine.inspect(body)||await prepareOpinion(body.context||{}));}
     if (req.method === 'POST' && u.pathname === '/api/ask') return json(res, 200, await askDeepSeek(await readBody(req)));
     if (req.method === 'GET') {
       const target = resolve(root, `.${decodeURIComponent(u.pathname)}`); if (target !== root && !target.startsWith(root + sep)) return json(res, 403, { error: { message: 'Forbidden' } });

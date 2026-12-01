@@ -12,3 +12,12 @@ topic-cache.json
 opinion-cache.json
 companion-data.json
 .DS_Store
+
+.taste-skill/
+
+# User-provided voice recording (local use only)
+/assets/audio/water-reminder.mp3
+
+/models/
+/vendor/
+/data/
