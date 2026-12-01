@@ -1,7 +1,7 @@
 {
-  "model": "/models/kanshan-rigged.glb",
-  "source": "user-model-local-rig",
-  "label": "你的模型 · 身体与双耳绑骨",
+  "model": "/assets/kanshan/kanshan-local.glb",
+  "source": "locally-authored-prototype",
+  "label": "?????? ? ?? / ?? / ??",
   "motions": {
     "idle": "idle",
     "nod": "nod",
