@@ -1,4 +1,5 @@
 import {recommend} from './personalized-recommendations.mjs';
+import {createInterestDiscovery} from './interest-discovery.mjs';
 import {createLocalVoice} from './local-voice.mjs';
 import {createOpinionService} from './opinion-dialogue.mjs';
 import {createConversationEngine} from './conversation-emotion.mjs';
@@ -90,6 +91,7 @@ const completeConversation=async(messages,options={})=>{
 };
 const prepareOpinion=createOpinionService({complete:completeConversation,search:async(query)=>{try{return {items:mapItems(await cli(['search','zhihu','--query',query,'--count','5'],12000))};}catch{const key=Object.keys(topicCache).find(k=>query.startsWith(k+' '));return {items:topicCache[key]?.sources||[],cached:true};}}});
 const conversationEngine=createConversationEngine({complete:completeConversation,prepareOpinion});
+const discoverInterests=createInterestDiscovery({complete:completeConversation});
 async function askDeepSeek(input){
  const context=input.context||{};
   const system = context.persona === 'opinion'
@@ -294,6 +296,7 @@ const server = createServer(async (req, res) => {
       const count = Math.min(10, Math.max(1, Number(body.count ?? u.searchParams.get('count') ?? 5)));
       return json(res, 200, await search(q, count));
     }
+    if (req.method === 'POST' && u.pathname === '/api/discovery') return json(res,200,await discoverInterests(await readBody(req)));
     if (req.method === 'POST' && u.pathname === '/api/recommendations') {const body=await readBody(req);return json(res,200,recommend({history:body.history,ignored:body.ignored,offset:body.offset,topics:topicCache}));}
     if (req.method === 'GET' && u.pathname === '/api/hot') return json(res, 200, await hot(Math.min(30, Math.max(1, Number(u.searchParams.get('limit') || 20)))));
     if (req.method === 'GET' && u.pathname === '/api/voice/status') return json(res,200,localVoice.status());
