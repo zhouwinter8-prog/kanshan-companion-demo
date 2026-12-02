@@ -1,8 +1,8 @@
 (()=>{
  document.documentElement.dataset.type='software';
- const brand=document.querySelector('.brand-name');if(brand)brand.textContent='看山 · 知识漫游';
- const mark=document.querySelector('.brandmark');if(mark)mark.textContent='山';
- const en=document.querySelector('.brand small');if(en)en.textContent='KANSHAN';
+ const brand=document.querySelector('.brand-name');if(brand)brand.textContent='词条漫游';
+ const mark=document.querySelector('.brandmark');if(mark){const icon=document.createElement('img');icon.src='/assets/brand/zhihu-hd.png';icon.alt='知乎';icon.width=32;icon.height=32;mark.replaceChildren(icon)}
+ const en=document.querySelector('.brand small');if(en)en.textContent='KNOWLEDGE EXPLORER';
  const header=document.querySelector('.topbar');
  const nav=document.createElement('nav');nav.className='ks-nav';nav.setAttribute('aria-label','主导航');
  nav.innerHTML='<button type="button" data-ks-nav="explore">探索词条</button><button type="button" data-ks-nav="notes">我的札记</button><button type="button" data-ks-nav="chat">和看山聊聊</button>';
