@@ -57,15 +57,20 @@
     animate ? setTimeout(notify, 300) : notify();
   };
 
-  const setCollapsed = next => {
+  // Move focus to the control that replaces the one being hidden, so keyboard users
+  // are not stranded. Pointer users must not get a lingering focus ring, so the
+  // visible ring is limited to :focus-visible and mouse presses are blurred.
+  const setCollapsed = (next, viaPointer = false) => {
     collapsed = next;
     localStorage.setItem(KEY, String(collapsed));
     apply();
-    (collapsed ? dock : toggle).focus({ preventScroll: true });
+    const target = collapsed ? dock : toggle;
+    target.focus({ preventScroll: true });
+    if (viaPointer) target.blur();
   };
 
-  toggle.addEventListener('click', () => setCollapsed(true));
-  dock.addEventListener('click', () => setCollapsed(false));
+  toggle.addEventListener('click', e => setCollapsed(true, e.detail > 0));
+  dock.addEventListener('click', e => setCollapsed(false, e.detail > 0));
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !collapsed && document.activeElement === toggle) setCollapsed(true);
   });

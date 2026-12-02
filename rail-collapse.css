@@ -12,16 +12,16 @@
 .guide-rail>.companion-tabs{padding-right:34px}
 
 /* Floating 刘看山 handle shown after the rail is collapsed.
-   Styled to match the dark workspace theme used by night-theme.css. */
-.rail-dock{position:fixed;z-index:9;left:14px;top:90px;display:none;align-items:center;gap:8px;padding:6px;border:1px solid #3c5c80;border-radius:40px;background:linear-gradient(160deg,#17293fee,#0d1829f5 60%);box-shadow:0 14px 34px #00000038,0 0 0 1px #4aa3ff1a,0 0 18px #4aa3ff14;cursor:pointer;transition:.2s}
-.rail-dock:hover{border-color:#4a7cae;box-shadow:0 16px 38px #00000045,0 0 0 4px #4aa3ff1f}
-.rail-dock:focus-visible{outline:2px solid #4aa3ff;outline-offset:3px}
-.rail-dock-face{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 70%,#1d3550 40%,#101f33 100%);box-shadow:inset 0 0 0 1px #2b4059}
-.rail-dock-face img{width:41px;height:41px;object-fit:contain;animation:rail-dock-breathe 4s ease-in-out infinite}
+   Transparent frame: only the character itself is visible, no ring or plate. */
+.rail-dock{position:fixed;z-index:9;left:14px;top:90px;display:none;align-items:center;gap:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;transition:transform .2s ease,filter .2s ease}
+.rail-dock:hover{transform:scale(1.08)}
+.rail-dock:focus-visible{outline:2px solid #4aa3ff;outline-offset:4px;border-radius:50%}
+.rail-dock-face{display:grid;place-items:center;flex:none;width:54px;height:54px;border:0;border-radius:0;overflow:visible;background:none;box-shadow:none}
+.rail-dock-face img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 6px 14px #00000055);animation:rail-dock-breathe 4s ease-in-out infinite}
+.rail-dock:hover .rail-dock-face img{filter:drop-shadow(0 8px 18px #00000066) drop-shadow(0 0 10px #4aa3ff4d)}
 /* The label stays available to screen readers; sighted users get the native tooltip,
    so the handle never grows into the main content column. */
-.rail-dock-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.rail-dock-arrow{flex:none;margin-right:3px;color:#7fa9d6;font-size:13px}
+.rail-dock-copy,.rail-dock-arrow{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @keyframes rail-dock-breathe{50%{transform:translateY(-3px)}}
 
 /* Collapsed layout: rail hidden, content reflows to the full width */
