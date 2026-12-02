@@ -27,6 +27,6 @@
  };
  window.loadOpinionRole=async function(context){
   const box=document.querySelector('#context');const hint=document.createElement('small');hint.className='role-loading';hint.textContent='正在检索正反论据并整理角色档案…';box.append(hint);
-  try{const r=await fetch('/api/opinion-role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context,conversationId:window.roamState?.session})});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'角色资料暂不可用');if(window.roamState?.chatContext===context)window.showOpinionMeta(d)}catch(e){if(window.roamState?.chatContext===context)hint.textContent=e.message}finally{if(hint.textContent.startsWith('正在'))hint.remove()}
+  try{const r=await fetch('/api/opinion-role',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context,conversationId:window.roamState?.session})});const d=await r.json();if(!r.ok)throw Error(d.error?.message||'角色资料暂不可用');if(window.roamState?.chatContext===context)window.showOpinionMeta(d)}catch(e){if(window.roamState?.chatContext===context){hint.classList.remove('role-loading');hint.textContent=e.message}}finally{if(hint.textContent.startsWith('正在'))hint.remove()}
  };
 })();

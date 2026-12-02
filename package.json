@@ -5,9 +5,18 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test conversation-emotion.test.mjs opinion-dialogue.test.mjs kanshan-speech.test.mjs personalized-recommendations.test.mjs zhihu-cli.test.mjs interest-discovery.test.mjs",
+    "test": "node --test conversation-emotion.test.mjs opinion-dialogue.test.mjs kanshan-speech.test.mjs personalized-recommendations.test.mjs zhihu-cli.test.mjs interest-discovery.test.mjs particle-orbit.test.mjs chest-light-tracker.test.mjs ambient-stars.test.mjs",
     "voice:verify": "node scripts/verify-reference-voice.mjs",
     "voice:model": "python scripts/download-reference-voice.py",
-    "voice:setup": "python scripts/setup-reference-voice.py"
+    "voice:setup": "python scripts/setup-reference-voice.py",
+    "build:ui": "node scripts/build-orb-ui.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "thinking-orbs": "^0.3.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
