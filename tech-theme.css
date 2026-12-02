@@ -1,0 +1,121 @@
+/* Sci-fi polish layer.
+   Loaded last so it can win against the inline <style> block in index.html,
+   whose .branchgrid .branch rule keeps cards white in the dark theme. */
+
+:root{
+  --tech-glow:#94dffc;
+  --tech-grid:rgba(148,223,252,.055);
+  --tech-card:#0f1d30;
+  --tech-line:#2d425b;
+}
+
+/* ---------- 1. Fix the leftover white cards ---------- */
+.branchgrid .branch,
+.branchgrid .branch:hover{
+  background:linear-gradient(160deg,#12233a 0%,#0e1a2c 100%);
+  border-color:var(--tech-line);
+  color:#d3e1f2;
+}
+.branchgrid .branch .branch-title>.branch-label,
+.branchgrid .branch .branch-title>b,
+.branchgrid .branch b{color:#e4efff}
+.branchgrid .branch>p{color:#afc2d9}
+.branchgrid .branch .branch-action b{color:#a4def8}
+.branchgrid .branch .branch-kind{background:#1a3047;color:#a8dcf6;border-color:#36516b}
+
+/* ---------- 2. Glowing edges on hover ---------- */
+.card-entry,.card-hot,.branchgrid .branch,.community-card,.source-link,.camp{
+  transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease,background .22s ease;
+}
+.card-entry:hover,.card-hot:hover,.community-card:hover,
+.branchgrid .branch:hover,.camp:hover{
+  border-color:rgba(148,223,252,.42)!important;
+  box-shadow:0 0 0 1px rgba(148,223,252,.16),0 10px 30px rgba(148,223,252,.10),0 2px 8px rgba(0,0,0,.35)!important;
+}
+.source-link:hover{
+  border-color:rgba(148,223,252,.38)!important;
+  box-shadow:0 0 0 1px rgba(148,223,252,.12),0 6px 18px rgba(148,223,252,.09)!important;
+}
+
+/* ---------- 3. Grid backdrop ---------- */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--tech-grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--tech-grid) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);
+}
+.app-shell,.topbar{position:relative;z-index:1}
+
+/* ---------- 4. Monospace data labels ---------- */
+.community-eyebrow,.detail-claim>span,.persona-label,
+.home-eyebrow,.intent-label,.sample-count{
+  font-family:ui-monospace,"Cascadia Code","SFMono-Regular",Consolas,monospace;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+
+/* ---------- 5. Staggered card entrance ---------- */
+@keyframes tech-card-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.branchgrid .branch,.community-grid .community-card,.direction-card{
+  animation:tech-card-in .42s cubic-bezier(.22,.7,.3,1) backwards;
+}
+.branchgrid .branch:nth-child(1),.community-grid .community-card:nth-child(1),.direction-grid .direction-card:nth-child(1){animation-delay:.04s}
+.branchgrid .branch:nth-child(2),.community-grid .community-card:nth-child(2),.direction-grid .direction-card:nth-child(2){animation-delay:.09s}
+.branchgrid .branch:nth-child(3),.community-grid .community-card:nth-child(3),.direction-grid .direction-card:nth-child(3){animation-delay:.14s}
+.branchgrid .branch:nth-child(4),.community-grid .community-card:nth-child(4),.direction-grid .direction-card:nth-child(4){animation-delay:.19s}
+.branchgrid .branch:nth-child(5),.direction-grid .direction-card:nth-child(5){animation-delay:.24s}
+.branchgrid .branch:nth-child(6){animation-delay:.29s}
+
+/* ---------- 6. Gradient headline (one place only) ---------- */
+.home-copy h1{
+  background:linear-gradient(128deg,#eef5ff 24%,#94dffc 78%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  padding-bottom:.06em;
+}
+
+/* ---------- 7. Accent underline on section heads ---------- */
+.maphead b,.community-heading h2,.discussion-head h2{
+  position:relative;padding-bottom:10px;
+}
+/* Keep the bar solid for most of its length, then fade. A gradient that starts
+   fading immediately is nearly invisible on the near-black background. */
+.maphead b:after,.community-heading h2:after,.discussion-head h2:after{
+  content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,#9ee6ff 0%,#7fd4f5 58%,rgba(126,210,245,0) 100%);
+  box-shadow:0 0 10px rgba(148,223,252,.45);
+}
+
+/* ---------- 8. Breathing dot on the status label ---------- */
+.guide-rail .guide-state i{animation:tech-pulse 2.6s ease-in-out infinite}
+@keyframes tech-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(83,184,130,.5)}
+  60%{box-shadow:0 0 0 6px rgba(83,184,130,0)}
+}
+
+/* ---------- 9. Readability fixes found during contrast measurement ---------- */
+/* Brand subtitle: night-theme sets .topbar .brand small to 7px, which is
+   unreadable. Match that specificity to restore a legible size. */
+.topbar .brand small{font-size:9.5px;letter-spacing:.14em;color:#b3c8dd}
+/* Home shortcut buttons measured 3.25:1 against the page background. */
+.home-shortcuts button{color:#8fb6d4}
+.home-shortcuts button:hover{color:#bfe6fb;background:rgba(148,223,252,.10)}
+.home-shortcuts i{color:#6f90ad}
+
+/* ---------- 10. Thin rail scrollbar ---------- */
+/* The rail overflows by ~20px on 900px-tall windows, so a scrollbar track shows
+   on top of the rounded border. Make it thin and transparent-tracked. */
+.guide-rail{scrollbar-width:thin;scrollbar-color:#3b536d transparent;padding-right:14px}
+.guide-rail::-webkit-scrollbar{width:6px}
+.guide-rail::-webkit-scrollbar-track{background:transparent}
+.guide-rail::-webkit-scrollbar-thumb{background:#3b536d;border-radius:3px}
+
+/* ---------- Respect reduced motion ---------- */
+@media(prefers-reduced-motion:reduce){
+  .branchgrid .branch,.community-grid .community-card,.direction-card{animation:none}
+  .guide-rail .guide-state i{animation:none}
+  .card-entry,.card-hot,.branchgrid .branch,.community-card,.source-link,.camp{transition:none}
+}
