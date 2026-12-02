@@ -1,0 +1,65 @@
+/* Collapsible Kanshan guide rail: collapse the left companion column into a floating 刘看山 handle */
+.app-shell,
+.app-shell.companion-layout,
+.home-layout{transition:gap .28s ease,padding .28s ease}
+.app-content{transition:max-width .28s ease}
+.guide-rail{transition:opacity .22s ease,transform .22s ease}
+
+/* Collapse control inside the rail */
+.rail-toggle{position:absolute;z-index:6;right:10px;top:10px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #dbe6f2;border-radius:50%;background:#fff;color:#4a6484;font-size:14px;line-height:1;box-shadow:0 3px 10px #25364a14;transition:.18s}
+.rail-toggle:hover{border-color:#9fc8f2;color:#0f72d8;background:#f3f9ff;transform:scale(1.06)}
+.rail-toggle:focus-visible{outline:2px solid #0084ff;outline-offset:2px}
+.guide-rail>.companion-tabs{padding-right:34px}
+
+/* Floating 刘看山 handle shown after the rail is collapsed.
+   Styled to match the dark workspace theme used by night-theme.css. */
+.rail-dock{position:fixed;z-index:9;left:14px;top:90px;display:none;align-items:center;gap:8px;padding:6px;border:1px solid #3c5c80;border-radius:40px;background:linear-gradient(160deg,#17293fee,#0d1829f5 60%);box-shadow:0 14px 34px #00000038,0 0 0 1px #4aa3ff1a,0 0 18px #4aa3ff14;cursor:pointer;transition:.2s}
+.rail-dock:hover{border-color:#4a7cae;box-shadow:0 16px 38px #00000045,0 0 0 4px #4aa3ff1f}
+.rail-dock:focus-visible{outline:2px solid #4aa3ff;outline-offset:3px}
+.rail-dock-face{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 70%,#1d3550 40%,#101f33 100%);box-shadow:inset 0 0 0 1px #2b4059}
+.rail-dock-face img{width:41px;height:41px;object-fit:contain;animation:rail-dock-breathe 4s ease-in-out infinite}
+/* The label stays available to screen readers; sighted users get the native tooltip,
+   so the handle never grows into the main content column. */
+.rail-dock-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rail-dock-arrow{flex:none;margin-right:3px;color:#7fa9d6;font-size:13px}
+@keyframes rail-dock-breathe{50%{transform:translateY(-3px)}}
+
+/* Collapsed layout: rail hidden, content reflows to the full width */
+body.rail-collapsed .guide-rail{display:none!important}
+body.rail-collapsed .rail-dock{display:flex}
+body.rail-collapsed .app-shell,
+body.rail-collapsed .app-shell.companion-layout,
+body.rail-collapsed .home-layout{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+/* companion.css pins .app-content to grid column 2; without this reset the content
+   would stay in an implicit second column and get narrower instead of wider. */
+body.rail-collapsed .app-content,
+body.rail-collapsed .app-shell.companion-layout .app-content,
+body.rail-collapsed .home-layout .app-content{grid-column:1!important;max-width:1180px!important;margin-left:auto!important;margin-right:auto!important}
+body.rail-collapsed .detail-aside{top:82px}
+
+/* Keep the floating handle clear of the content on narrower viewports, with
+   symmetric padding so the page does not look pushed to one side. */
+@media(max-width:1340px){
+ body.rail-collapsed .app-shell,
+ body.rail-collapsed .app-shell.companion-layout,
+ body.rail-collapsed .home-layout{padding-left:104px!important;padding-right:104px!important}
+}
+@media(max-width:700px){
+ .rail-dock{left:12px;top:78px;padding:5px 11px 5px 5px;gap:7px}
+ .rail-dock-face{width:42px;height:42px}
+ .rail-dock-face img{width:37px;height:37px}
+ .rail-dock-copy b{font-size:11px}
+ .rail-dock-copy small{display:none}
+ body.rail-collapsed .app-shell,
+ body.rail-collapsed .app-shell.companion-layout,
+ body.rail-collapsed .home-layout{padding-left:12px!important;padding-right:12px!important;padding-top:70px!important}
+}
+
+/* The pomodoro route already hides the rail; never show the handle there */
+body.rail-collapsed .pomodoro-shell~.rail-dock,
+body.rail-dock-hidden .rail-dock{display:none!important}
+
+@media(prefers-reduced-motion:reduce){
+ .app-shell,.app-shell.companion-layout,.home-layout,.guide-rail,.rail-dock,.rail-toggle{transition:none}
+ .rail-dock-face img{animation:none}
+}
