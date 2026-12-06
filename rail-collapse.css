@@ -6,9 +6,9 @@
 .guide-rail{transition:opacity .22s ease,transform .22s ease}
 
 /* Collapse control inside the rail */
-.rail-toggle{position:absolute;z-index:6;right:10px;top:10px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid #dbe6f2;border-radius:50%;background:#fff;color:#4a6484;font-size:14px;line-height:1;box-shadow:0 3px 10px #25364a14;transition:.18s}
-.rail-toggle:hover{border-color:#9fc8f2;color:#0f72d8;background:#f3f9ff;transform:scale(1.06)}
-.rail-toggle:focus-visible{outline:2px solid #0084ff;outline-offset:2px}
+.rail-toggle{position:absolute;z-index:6;right:10px;top:10px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:1px solid var(--tech-line,#2d425b);border-radius:50%;background:#182b42;color:#c8e5ff;font-size:14px;line-height:1;box-shadow:0 3px 10px #040a1433;transition:.18s}
+.rail-toggle:hover{border-color:#6089ae;color:#eef8ff;background:#243b55;transform:scale(1.06)}
+.rail-toggle:focus-visible{outline:2px solid var(--tech-glow,#94dffc);outline-offset:2px}
 .guide-rail>.companion-tabs{padding-right:34px}
 
 /* Floating 刘看山 handle shown after the rail is collapsed.
