@@ -39,3 +39,18 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 @media(max-width:1100px){.ks-night-orbit{display:none}}
 .ks-night-orbit>.thinking-orb-slot{transform:none}.ks-night-orbit .thinking-orb-slot .hero-orb-canvas{display:block;width:176px;height:176px}
 .ambient-stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}body:before{opacity:.45}.ks-night-orbit:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,#75c9f21c,transparent 67%);pointer-events:none}.ks-night-orbit>.thinking-orb-slot{position:relative;z-index:1}.home-welcome{background:linear-gradient(110deg,#1020399e,#0e192a66)}
+
+/* Focus timer and reminder controls share the sidebar's dark surfaces. */
+.cp-timer,.cp-settings{background:var(--night-surface);border-color:var(--ks-panel-line);color:var(--ks-ink)}
+.cp-timer>small,.cp-timer>span,.cp-settings p,.water-time-setting>label,.water-time-setting span,.cp-degraded{color:var(--ks-muted)}
+.cp-timer>strong,.pomodoro-card>strong{color:var(--ks-ink);font-variant-numeric:tabular-nums}
+.water-setting,.weather-setting{display:flex;align-items:center;gap:7px;color:#c5d6e8}
+.water-time-setting>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.water-time-setting span,.water-time-setting button{white-space:nowrap}
+.cp-degraded,.pom-history,.pom-history>div{border-color:var(--ks-panel-line)}
+.cp-presets button,.pomodoro-presets button,.pomodoro-card select,.pomodoro-actions .cp-secondary{background:var(--night-raised);border-color:#3d5971;color:#c5d6e8}
+.cp-presets button.selected,.cp-presets button:hover,.pomodoro-presets button:hover,.pomodoro-actions .cp-secondary:hover,.cp-timer .cp-secondary:hover{background:#23425d;border-color:#5e83a1;color:#c5eeff}
+.pomodoro-card h1{color:var(--ks-ink)}
+.pomodoro-card>label,.pomodoro-card>p,.pom-history,.pom-history>div,.pom-history small{color:var(--ks-muted)}
+.pomodoro-back{color:var(--ks-blue)}
+.pomodoro-actions .cp-primary,.cp-timer .cp-primary:hover{background:#a7e7ff;border-color:#a7e7ff;color:#112b40}
