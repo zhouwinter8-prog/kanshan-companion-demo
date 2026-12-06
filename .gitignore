@@ -21,3 +21,6 @@ companion-data.json
 /models/
 /vendor/
 /data/
+
+.vercel/
+/dist/

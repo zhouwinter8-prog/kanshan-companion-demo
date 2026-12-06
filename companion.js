@@ -112,7 +112,14 @@
   if(document.querySelector('#globalAuto'))document.querySelector('#globalAuto').addEventListener('change',()=>scheduleWater());
   const originalOpenTopic=window.openTopic; if(originalOpenTopic) window.openTopic=function(...args){history.pushState({},'',`/explore?nodeId=${encodeURIComponent(args[0]||'')}`);routeSync();return originalOpenTopic(...args);};
   const originalOpenQuestion=window.openQuestion; if(originalOpenQuestion) window.openQuestion=function(...args){history.pushState({},'',`/explore?question=${encodeURIComponent(args[0]||'')}`);routeSync();return originalOpenQuestion(...args);};
-  const originalOpenBranch=window.openBranch; if(originalOpenBranch) window.openBranch=function(...args){history.pushState({},'',`/explore?nodeId=${encodeURIComponent(state.topic)}&branch=${encodeURIComponent(args[0]||'')}`);routeSync();return originalOpenBranch(...args);};
+  const originalOpenBranch=window.openBranch;
+  if(originalOpenBranch) window.openBranch=function(name,parentPath=state.path){
+    const params=new URLSearchParams({nodeId:state.topic,branch:name});
+    parentPath.forEach(ancestor=>params.append('from',ancestor));
+    history.pushState({},'',`/explore?${params}`);
+    routeSync();
+    return originalOpenBranch(name,parentPath);
+  };
   const origPush=history.pushState.bind(history);history.pushState=(...args)=>{origPush(...args);routeSync();};
   window.addEventListener('popstate',routeSync);
   const originalHome=window.home; window.home=function(...args){if(location.pathname!=='/')history.pushState({},'','/');state.topic='';state.branch='';state.path=[];state.topicData=null;state.branchData=null;const r=originalHome?.(...args);routeSync();window.initMoodJournal?.();return r;};
@@ -122,6 +129,6 @@
   routeSync(); load();
   if(location.pathname==='/explore' && !window.__companionDeepLinkHandled){window.__companionDeepLinkHandled=true;
     const params=new URLSearchParams(location.search), topic=params.get('nodeId'), question=params.get('question'), branch=params.get('branch');
-    setTimeout(()=>{if(question&&window.openQuestion)window.openQuestion(question);else if(topic&&window.openTopic){window.openTopic(topic);if(branch)setTimeout(()=>window.openBranch?.(branch),250);}},0);
+    setTimeout(async()=>{if(question&&window.openQuestion)window.openQuestion(question);else if(topic&&window.openTopic){await window.openTopic(topic);if(branch&&state.topic===topic&&state.topicData)window.openBranch?.(branch,params.getAll('from'));}},0);
   }
 })();

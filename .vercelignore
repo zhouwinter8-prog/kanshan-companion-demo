@@ -1,0 +1,17 @@
+.env*
+.vercel/
+dist/
+node_modules/
+ai-cache.json
+topic-cache.json
+opinion-cache.json
+companion-data.json
+assets/audio/
+models/
+vendor/
+data/
+*.pdf
+问题.png
+刘看山素材/
+素材引导图/
+问题/

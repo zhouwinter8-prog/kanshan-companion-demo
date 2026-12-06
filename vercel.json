@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node scripts/build-vercel.mjs",
+  "outputDirectory": "dist",
+  "functions": { "api/kanshan.mjs": { "maxDuration": 60 } },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/kanshan?__kanshan_path=:path*" },
+    { "source": "/explore", "destination": "/index.html" },
+    { "source": "/pomodoro", "destination": "/index.html" }
+  ]
+}

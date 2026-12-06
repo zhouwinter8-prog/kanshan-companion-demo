@@ -1,0 +1,162 @@
+{
+  "检索增强生成": {
+    "name": "检索增强生成",
+    "tags": [
+      "RAG",
+      "知识检索",
+      "大语言模型"
+    ],
+    "summary": "检索增强生成把检索到的外部材料交给大语言模型，用于生成答案。这组探索方向涵盖文档解析、查询与重排、评估和智能体等环节。",
+    "branches": [
+      {
+        "title": "文档解析与切块：RAG 效果的源头瓶颈",
+        "description": "检查文档怎样变成可检索的片段，处理表格、扫描件和段落边界。",
+        "has_opinion": false
+      },
+      {
+        "title": "检索端优化：查询改写、多查询扩展与重排",
+        "description": "调整查询，再从召回结果中筛选和重排最相关的材料。",
+        "has_opinion": false
+      },
+      {
+        "title": "评估与拒答机制：引用兜底和“不知道”的能力",
+        "description": "分别衡量检索与回答质量，证据不足时说明局限。",
+        "has_opinion": false
+      },
+      {
+        "title": "长上下文与 RAG 的关系：替代还是互补",
+        "description": "观察扩大模型上下文与按需检索分别能解决哪些问题。",
+        "has_opinion": false
+      },
+      {
+        "title": "Agentic RAG：从黑箱检索到主动交互",
+        "description": "让系统通过多轮查询逐步获取证据，必要时调整检索策略。",
+        "has_opinion": false
+      },
+      {
+        "title": "RAG 的定位演变：从万能外挂到基础设施",
+        "description": "把检索接入实际应用，明确它的职责与其他组件的边界。",
+        "has_opinion": false
+      }
+    ],
+    "opinion": {
+      "camps": []
+    },
+    "sources": [],
+    "dataMode": "preview_sample"
+  },
+  "branch:检索增强生成:文档解析与切块：rag 效果的源头瓶颈": {
+    "summary": "检查文档怎样变成可检索的片段，处理表格、扫描件和段落边界。",
+    "children": [
+      {
+        "title": "文档解析"
+      },
+      {
+        "title": "语义切块"
+      },
+      {
+        "title": "上下文重叠"
+      }
+    ],
+    "opinion": {
+      "camps": []
+    },
+    "sources": [],
+    "dataMode": "preview_sample"
+  },
+  "branch:检索增强生成:检索端优化：查询改写、多查询扩展与重排": {
+    "summary": "调整查询，再从召回结果中筛选和重排最相关的材料。",
+    "children": [
+      {
+        "title": "查询改写"
+      },
+      {
+        "title": "多路召回"
+      },
+      {
+        "title": "重排"
+      }
+    ],
+    "opinion": {
+      "camps": []
+    },
+    "sources": [],
+    "dataMode": "preview_sample"
+  },
+  "branch:检索增强生成:评估与拒答机制：引用兜底和“不知道”的能力": {
+    "summary": "分别衡量检索与回答质量，证据不足时说明局限。",
+    "children": [
+      {
+        "title": "检索评估"
+      },
+      {
+        "title": "来源核对"
+      },
+      {
+        "title": "缺少证据时的处理"
+      }
+    ],
+    "opinion": {
+      "camps": []
+    },
+    "sources": [],
+    "dataMode": "preview_sample"
+  },
+  "branch:检索增强生成:长上下文与 rag 的关系：替代还是互补": {
+    "summary": "观察扩大模型上下文与按需检索分别能解决哪些问题。",
+    "children": [
+      {
+        "title": "上下文窗口"
+      },
+      {
+        "title": "知识更新"
+      },
+      {
+        "title": "选择依据"
+      }
+    ],
+    "opinion": {
+      "camps": []
+    },
+    "sources": [],
+    "dataMode": "preview_sample"
+  },
+  "branch:检索增强生成:agentic rag：从黑箱检索到主动交互": {
+    "summary": "让系统通过多轮查询逐步获取证据，必要时调整检索策略。",
+    "children": [
+      {
+        "title": "检索选择"
+      },
+      {
+        "title": "迭代检索"
+      },
+      {
+        "title": "终止条件"
+      }
+    ],
+    "opinion": {
+      "camps": []
+    },
+    "sources": [],
+    "dataMode": "preview_sample"
+  },
+  "branch:检索增强生成:rag 的定位演变：从万能外挂到基础设施": {
+    "summary": "把检索接入实际应用，明确它的职责与其他组件的边界。",
+    "children": [
+      {
+        "title": "系统集成"
+      },
+      {
+        "title": "数据更新"
+      },
+      {
+        "title": "运行观察"
+      }
+    ],
+    "opinion": {
+      "camps": []
+    },
+    "sources": [],
+    "dataMode": "preview_sample"
+  }
+}

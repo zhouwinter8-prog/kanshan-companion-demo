@@ -23,6 +23,18 @@
 .branchgrid .branch .branch-action b{color:#a4def8}
 .branchgrid .branch .branch-kind{background:#1a3047;color:#a8dcf6;border-color:#36516b}
 
+.link-list,.discussion{border-top-color:var(--tech-line)}
+.source-link{
+  background:var(--tech-card);
+  border-color:var(--tech-line);
+  color:#d3e1f2;
+}
+.source-link .link-copy b{color:#d0e7ff}
+.source-link .link-copy small{color:#a8bdd4}
+.source-link .link-arrow{color:#a4def8}
+.source-link:hover,.source-link:focus-visible{background:#172a41}
+.source-link:focus-visible{outline:2px solid var(--tech-glow);outline-offset:2px}
+
 /* ---------- 2. Glowing edges on hover ---------- */
 .card-entry,.card-hot,.branchgrid .branch,.community-card,.source-link,.camp{
   transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease,background .22s ease;
